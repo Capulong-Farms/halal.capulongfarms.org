@@ -2867,3 +2867,135 @@ main {
   padding: 0.85rem 1rem; border-radius: 6px;
   font-size: 0.88rem; color: #8e1c1c; line-height: 1.45;
 }
+
+/* ============================================
+   LEGAL / INFORMATION PAGES  (privacy)
+   Used by themes/capulong/layouts/_default/single.html.
+   Shared with the halal portal - keep byte-identical.
+   ============================================ */
+
+.legal-page {
+  padding: 3rem 0 4rem;
+  scroll-margin-top: 75px;
+  background: var(--white);
+}
+
+.legal-page .container {
+  max-width: 820px;
+}
+
+.legal-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--primary-color);
+  text-decoration: none;
+  margin-bottom: 1.75rem;
+}
+
+.legal-back:hover { text-decoration: underline; }
+
+.legal-back-bottom {
+  margin: 2.5rem 0 0;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--border-color);
+  width: 100%;
+}
+
+.legal-title {
+  font-size: 2.1rem;
+  line-height: 1.25;
+  color: var(--primary-color);
+  margin-bottom: 1.5rem;
+}
+
+/* The body is Hugo-rendered markdown, so these are plain element selectors. */
+.legal-body { font-size: 1rem; line-height: 1.75; color: var(--text-dark); }
+
+.legal-body h2 {
+  font-size: 1.35rem;
+  color: var(--primary-color);
+  margin: 2.5rem 0 0.85rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--border-color);
+}
+
+.legal-body h3 { font-size: 1.1rem; margin: 1.75rem 0 0.6rem; }
+
+.legal-body p { margin-bottom: 1.1rem; }
+
+.legal-body ul, .legal-body ol { margin: 0 0 1.25rem 1.3rem; }
+.legal-body li { margin-bottom: 0.55rem; }
+
+.legal-body a { color: var(--primary-color); text-decoration: underline; }
+.legal-body a:hover { color: var(--secondary-color); }
+
+.legal-body strong { color: var(--text-dark); }
+
+.legal-body em {
+  color: var(--text-light);
+  font-size: 0.92rem;
+}
+
+.legal-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 1.5rem;
+  font-size: 0.93rem;
+}
+
+.legal-body th, .legal-body td {
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: top;
+}
+
+.legal-body th {
+  background: var(--bg-light);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-light);
+}
+
+/* A heading linked to from elsewhere (Meta's data-deletion URL points at
+   #data-deletion) must clear the fixed header when the browser jumps to it. */
+.legal-body h2[id], .legal-body h3[id] { scroll-margin-top: 90px; }
+
+.site-footer .footer-links {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.site-footer .footer-links a {
+  color: inherit;
+  text-decoration: underline;
+  opacity: 0.85;
+}
+
+.site-footer .footer-links a:hover { opacity: 1; }
+
+@media (max-width: 768px) {
+  .legal-page { padding: 2rem 0 3rem; }
+  .legal-title { font-size: 1.7rem; }
+  .legal-body { font-size: 0.95rem; }
+  .legal-body h2 { font-size: 1.2rem; margin-top: 2rem; }
+}
+
+@media (max-width: 480px) {
+  .legal-title { font-size: 1.5rem; }
+  .legal-body table { font-size: 0.85rem; }
+  .legal-body th, .legal-body td { padding: 0.5rem 0.4rem; }
+}
+
+.order-privacy-note {
+  margin: 1rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-light);
+}
+
+.order-privacy-note a { color: var(--primary-color); }

@@ -1,0 +1,56 @@
+{{ define "title" }}{{ .Title }} – Capulong Farms{{ end }}
+
+{{ define "main" }}
+<section class="legal-page">
+  <div class="container">
+
+    <a class="legal-back" href="{{ "/" | relURL }}">
+      <i class="fas fa-arrow-left"></i> Back to the shop
+    </a>
+
+    <h1 class="legal-title">{{ .Title }}</h1>
+
+    <article class="legal-body">
+      {{ .Content }}
+    </article>
+
+    <a class="legal-back legal-back-bottom" href="{{ "/" | relURL }}">
+      <i class="fas fa-arrow-left"></i> Back to the shop
+    </a>
+
+  </div>
+</section>
+
+{{/*
+  The site header's menu is built for the one-page shop, so its links are bare
+  fragments (#products, #order). On a page that is NOT the shop those scroll
+  nowhere, so they are rewritten to point at the home page's fragment instead.
+  Done here rather than in the menu config because the shop needs them bare:
+  updateActiveLink() in baseof.html compares href against location.hash.
+
+  The cart and Deal buttons are removed outright: their dialogs live in the
+  shop's index.html and are not on this page, so the buttons would do nothing.
+
+  The trial watermark goes too, on this page only. It is a diagonal band across
+  the middle of the viewport, which is readable over a shop but not over a page
+  of small print - and this is the page a customer reads to find out how to
+  have their data deleted. The fact it states is not lost: the page says in
+  words, at the bottom, that the farm is not trading until 2027.
+
+  No Hugo value is interpolated into this script on purpose. Both portals are
+  served from the root of their own domain, so "/" is the home page, and a
+  template value inside <script> would be re-quoted by Go's contextual
+  escaping - a bug that only shows at runtime.
+*/}}
+<script>
+  (function () {
+    document.querySelectorAll('.main-nav a[href^="#"]').forEach(function (a) {
+      a.setAttribute('href', '/' + a.getAttribute('href'));
+    });
+    var actions = document.querySelector('.cart-actions');
+    if (actions) actions.remove();
+    var mark = document.querySelector('.trial-watermark');
+    if (mark) mark.remove();
+  })();
+</script>
+{{ end }}
