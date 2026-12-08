@@ -2818,3 +2818,52 @@ main {
   filter: grayscale(1);
   transition: opacity 0.15s ease;
 }
+
+/* ── Track Your Order ───────────────────────────────── */
+.track-cta { margin-top: 0.75rem; }
+.track-cta-btn {
+  background: transparent;
+  border: 2px solid var(--primary-color, #2e7d32);
+  color: var(--primary-color, #2e7d32);
+  padding: 0.45rem 1rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.track-cta-btn:hover { background: var(--primary-color, #2e7d32); color: #fff; }
+.track-note { font-size: 0.8rem; color: #777; margin: 0 0 1rem; line-height: 1.4; }
+.track-result { margin-top: 1.25rem; }
+.track-step {
+  background: #f1f8e9;
+  border-left: 4px solid #2e7d32;
+  padding: 0.85rem 1rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+}
+.track-step-label { font-weight: 700; color: #2e7d32; font-size: 1.05rem; }
+.track-step-detail { font-size: 0.88rem; color: #555; margin-top: 0.25rem; line-height: 1.45; }
+.track-step.track-waiting { background: #fff8e1; border-left-color: #ef6c00; }
+.track-step.track-waiting .track-step-label { color: #ef6c00; }
+.track-step.track-done { background: #e8f5e9; border-left-color: #1b5e20; }
+.track-lines { border-top: 1px solid #e0e0e0; padding-top: 0.75rem; }
+.track-line {
+  display: flex; justify-content: space-between; gap: 0.75rem;
+  font-size: 0.88rem; padding: 0.3rem 0;
+}
+.track-line-name { color: #333; }
+.track-line-amt { color: #555; white-space: nowrap; }
+.track-line-changed { font-size: 0.75rem; color: #ef6c00; display: block; }
+.track-total {
+  display: flex; justify-content: space-between;
+  border-top: 2px solid #2e7d32; margin-top: 0.5rem; padding-top: 0.5rem;
+  font-weight: 700; color: #2e7d32;
+}
+.track-meta { font-size: 0.82rem; color: #666; margin-top: 0.9rem; line-height: 1.6; }
+.track-meta strong { color: #333; }
+.track-error {
+  background: #ffebee; border-left: 4px solid #c62828;
+  padding: 0.85rem 1rem; border-radius: 6px;
+  font-size: 0.88rem; color: #8e1c1c; line-height: 1.45;
+}

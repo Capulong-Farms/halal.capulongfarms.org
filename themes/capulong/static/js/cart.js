@@ -992,14 +992,30 @@ function showOrderConfirmation(orderRef, phone, paymentMethod, paymentRef) {
     <h3 style="color:#2e7d32;margin-bottom:0.5rem;">Order Received!</h3>
     <p>Your order reference is <strong>${orderRef}</strong>.</p>
     <p style="color:#666;font-size:0.9rem;margin:0.75rem 0 1.25rem;">${payMsg}</p>
-    <button onclick="this.closest('div').remove();document.querySelector('.order-confirm-overlay').remove();"
+    <button id="order-confirm-ok"
       style="padding:0.6rem 1.5rem;background:#2e7d32;color:white;border:none;border-radius:6px;font-size:1rem;cursor:pointer;font-weight:bold;">
       OK
     </button>
+    <p style="margin:1rem 0 0;">
+      <button id="order-confirm-track" type="button"
+        style="background:none;border:none;color:#2e7d32;font-size:0.85rem;text-decoration:underline;cursor:pointer;padding:0;">
+        Check this order any time
+      </button>
+    </p>
   `;
 
   document.body.appendChild(overlay);
   document.body.appendChild(dialog);
+
+  // Wired here rather than written into an onclick attribute: the phone is
+  // whatever the shopper typed, and it has no business being pasted into a
+  // string of JavaScript.
+  const dismiss = () => { dialog.remove(); overlay.remove(); };
+  document.getElementById('order-confirm-ok').addEventListener('click', dismiss);
+  document.getElementById('order-confirm-track').addEventListener('click', () => {
+    dismiss();
+    openTrackOrder(orderRef, phone);
+  });
 }
 
 function openCartModal() {
@@ -1147,3 +1163,172 @@ function addMobileEventListeners() {
   }
 }
 
+// ══ Track Your Order ═══════════════════════════════════════
+//
+// The shopper is given ONL-0007 and nothing else, so "where is my order?"
+// arrives as a message the farm has to answer by hand. This asks the BMS
+// instead.
+//
+// The reference is not a secret - ONL-0007 says ONL-0006 exists - so the
+// server wants the phone number too, and refuses the same way whether the
+// reference is unknown or the number is wrong. There is nothing to be gained
+// here by guessing, and nothing for this page to explain about which half was
+// wrong, because it is never told.
+
+function openTrackOrder(ref, phone) {
+  var modal = document.getElementById('track-modal');
+  if (!modal) return;
+  var result = document.getElementById('track-result');
+  if (result) { result.style.display = 'none'; result.innerHTML = ''; }
+  if (ref)   document.getElementById('track-ref').value   = ref;
+  if (phone) document.getElementById('track-phone').value = phone;
+  closeCartModal();
+  modal.style.display = 'block';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeTrackOrder() {
+  var modal = document.getElementById('track-modal');
+  if (modal) modal.style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+function trackMoney(n) {
+  return '\u20b1' + Number(n || 0).toLocaleString('en-PH',
+    { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function trackDate(d) {
+  if (!d) return '';
+  var parts = String(d).split('-');
+  if (parts.length !== 3) return d;
+  var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  if (isNaN(dt.getTime())) return d;
+  return dt.toLocaleDateString('en-PH', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+async function submitTrackOrder(event) {
+  if (event) event.preventDefault();
+  var ref   = (document.getElementById('track-ref').value   || '').trim();
+  var phone = (document.getElementById('track-phone').value || '').trim();
+  var box   = document.getElementById('track-result');
+  var btn   = document.getElementById('track-submit-btn');
+  if (!ref || !phone) {
+    showTrackError('Please fill in both the order reference and the phone number.');
+    return;
+  }
+
+  var original = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking...'; }
+
+  try {
+    var url = BMS_API_URL + '/api/order-status?ref=' + encodeURIComponent(ref) +
+              '&phone=' + encodeURIComponent(phone);
+    var res = await fetch(url, { method: 'GET', cache: 'no-store' });
+    var data = null;
+    try { data = await res.json(); } catch (e) {}
+
+    if (res.status === 200 && data && data.ok) {
+      renderTrackResult(data);
+    } else if (res.status === 429) {
+      showTrackError((data && data.message) ||
+        'Too many checks just now. Please wait a few minutes and try again.');
+    } else if (res.status === 404) {
+      // The server will not say which half was wrong, so neither do we.
+      showTrackError((data && data.message) ||
+        'We could not find an order with that reference and phone number.');
+    } else {
+      showTrackError('We could not check your order just now. Please message us and we will look it up for you.');
+    }
+  } catch (err) {
+    // Offline, or the BMS is down. Say so rather than implying the order is lost.
+    showTrackError('We could not reach the farm system just now. Please check your connection, or message us and we will look it up for you.');
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = original; }
+  }
+}
+
+function showTrackError(message) {
+  var box = document.getElementById('track-result');
+  if (!box) return;
+  box.innerHTML = '<div class="track-error">' + escapeTrack(message) + '</div>';
+  box.style.display = 'block';
+}
+
+function escapeTrack(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function renderTrackResult(d) {
+  var box = document.getElementById('track-result');
+  if (!box) return;
+
+  var tone = 'awaiting_payment' === d.status.code ? ' track-waiting'
+           : (d.status.code === 'delivered' ? ' track-done' : '');
+
+  var lines = (d.items || []).map(function (it) {
+    // The farm weighs produce as it packs, so what arrives is rarely to the
+    // gram what was ordered. Showing only the new figure looks like a mistake.
+    var changed = it.orderedQty != null && it.orderedQty !== it.qty
+      ? '<span class="track-line-changed">ordered ' + escapeTrack(it.orderedQty) +
+        ', packed ' + escapeTrack(it.qty) + '</span>'
+      : '';
+    return '<div class="track-line">' +
+             '<span class="track-line-name">' + escapeTrack(it.name) +
+               ' &times; ' + escapeTrack(it.qty) +
+               (it.discount ? ' <em>(' + escapeTrack(it.discount) + '% off)</em>' : '') +
+               changed +
+             '</span>' +
+             '<span class="track-line-amt">' + trackMoney(it.amount) + '</span>' +
+           '</div>';
+  }).join('');
+
+  var dlv = d.delivery || {};
+  var deliveryLine;
+  if (dlv.method === 'pickup') {
+    deliveryLine = '<div class="track-line"><span class="track-line-name">Pick-up at the farm</span>' +
+                   '<span class="track-line-amt">no charge</span></div>';
+  } else if (dlv.fee === null || dlv.fee === undefined) {
+    deliveryLine = '<div class="track-line"><span class="track-line-name">Delivery' +
+                   (dlv.town ? ' to ' + escapeTrack(dlv.town) : '') + '</span>' +
+                   '<span class="track-line-amt">by courier &mdash; to be confirmed</span></div>';
+  } else {
+    deliveryLine = '<div class="track-line"><span class="track-line-name">Delivery' +
+                   (dlv.town ? ' to ' + escapeTrack(dlv.town) : '') + '</span>' +
+                   '<span class="track-line-amt">' + trackMoney(dlv.fee) + '</span></div>';
+  }
+
+  var meta = '';
+  if (d.requestedDate) {
+    meta += '<div><strong>Expected:</strong> ' + escapeTrack(trackDate(d.requestedDate)) + '</div>';
+  }
+  if (dlv.courier) {
+    meta += '<div><strong>Courier:</strong> ' + escapeTrack(dlv.courier) +
+            (dlv.trackingNo ? ' &mdash; tracking ' + escapeTrack(dlv.trackingNo) : '') + '</div>';
+  }
+  if (d.payment && d.payment.reference) {
+    meta += '<div><strong>Payment reference:</strong> ' + escapeTrack(d.payment.reference) + '</div>';
+  }
+  meta += '<div>Anything not right? Message us on WhatsApp quoting <strong>' +
+          escapeTrack(d.ref) + '</strong>.</div>';
+
+  box.innerHTML =
+    '<div class="track-step' + tone + '">' +
+      '<div class="track-step-label">' + escapeTrack(d.status.label) + '</div>' +
+      '<div class="track-step-detail">' + escapeTrack(d.status.detail) + '</div>' +
+    '</div>' +
+    '<div class="track-lines">' +
+      '<div class="track-line"><span class="track-line-name"><strong>' + escapeTrack(d.ref) +
+        '</strong></span><span class="track-line-amt">placed ' +
+        escapeTrack(trackDate(d.date)) + '</span></div>' +
+      lines +
+      (d.discountAmount ? '<div class="track-line"><span class="track-line-name">Discount</span>' +
+        '<span class="track-line-amt">&minus;' + trackMoney(d.discountAmount) + '</span></div>' : '') +
+      deliveryLine +
+      '<div class="track-total"><span>Total</span><span>' + trackMoney(d.total) + '</span></div>' +
+    '</div>' +
+    '<div class="track-meta">' + meta + '</div>';
+  box.style.display = 'block';
+}
