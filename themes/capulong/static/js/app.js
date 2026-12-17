@@ -94,20 +94,28 @@ function attachFloatingContactHandlers() {
 
   anchors.forEach(a => {
     a.addEventListener('click', function(e) {
-      e.preventDefault();
       const href = (a.getAttribute('href') || '').toLowerCase();
 
       if (href.includes('wa.me') || href.includes('api.whatsapp') || a.classList.contains('floating-whatsapp') || a.classList.contains('whatsapp') || a.classList.contains('whatsapp-contact-link') || a.classList.contains('whatsapp-float')) {
+        e.preventDefault();
         window.open('https://wa.me/' + whatsappNumber + '?text=' + encoded, '_blank');
         return;
       }
 
       if (href.includes('m.me') || href.includes('facebook.com/messages') || a.classList.contains('floating-messenger') || a.classList.contains('messenger-float') || a.classList.contains('messenger') || a.classList.contains('messenger-contact-link')) {
+        e.preventDefault();
         window.open('https://m.me/' + messengerId + '?text=' + encoded, '_blank');
         return;
       }
 
-      // otherwise let the link behave normally
+      // Anything else caught by the selector list keeps its own href.
+      //
+      // preventDefault() belongs INSIDE the two branches, never above them.
+      // 'a.contact-float' is in that list, so the Telegram float was cancelled
+      // here, matched neither branch, and fell through to nothing at all - a
+      // button that looked perfectly normal and did absolutely nothing when
+      // tapped. Any future float that is not WhatsApp or Messenger would go
+      // the same way.
     });
   });
 }
