@@ -239,6 +239,38 @@ main {
   margin-bottom: 0;
 }
 
+/* Split caption: first group at the top, second at the bottom, the middle of
+   the image left clear. Used by the halal portal, whose image is a
+   certification seal rather than a landscape - bottom-anchored text buries the
+   mark. The rule lives here because this stylesheet is kept byte-for-byte
+   identical across both portals; the main portal simply never sets the class. */
+.about-image-split .about-text {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  /* Two scrims, not one: each fades out by 40%, so the middle fifth of the
+     image stays unshaded. */
+  background:
+    linear-gradient(to bottom,
+      rgba(8, 28, 18, 0.90) 0%,
+      rgba(8, 28, 18, 0.70) 22%,
+      rgba(8, 28, 18, 0) 40%),
+    linear-gradient(to top,
+      rgba(8, 28, 18, 0.90) 0%,
+      rgba(8, 28, 18, 0.70) 22%,
+      rgba(8, 28, 18, 0) 40%);
+}
+
+/* flex:1 1 auto with the default min-height:auto means the caption cannot be
+   squeezed below its own content, so a long line still grows the frame
+   instead of spilling out of it. */
+.about-text-group p:last-child {
+  margin-bottom: 0;
+}
+
 /* Still two columns, but each only ~350px wide, so the four lines wrap hard.
    Without this the scrim covers 70% of the photo. */
 @media (min-width: 769px) and (max-width: 900px) {

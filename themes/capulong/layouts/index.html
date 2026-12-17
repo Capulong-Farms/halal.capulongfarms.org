@@ -8,17 +8,26 @@
       <p>Halal certified fresh produce and farm supplies delivered from our farm to your table</p>
     </div>
 
-    <!-- The intro text is laid over the farm photo, with the map beside it.
-         Desktop: photo left, map right. Phone: photo first, map underneath.
+    <!-- The intro text is laid over the halal seal, with the map beside it.
+         Desktop: image left, map right. Phone: image first, map underneath.
+
+         about-image-split puts the first two lines at the TOP and the last
+         two at the BOTTOM, shading both ends, so the centre of the seal shows
+         through between them. The main portal keeps all four at the bottom -
+         its photo is a landscape, not a mark that has to stay readable.
          Styling is .home-split / .about-image / .about-text in style.css. -->
     <div class="home-split">
-      <figure class="about-image">
+      <figure class="about-image about-image-split">
         <img src="/images/halal-photo.jpg" alt="Capulong Farms Halal Division">
         <figcaption class="about-text">
-          <p>Capulong Farms Halal Division is a family-owned certified halal business.</p>
-          <p><i class="fas fa-map-marker-alt"></i> Located in Lanang Candaba Pampanga Philippines.</p>
-          <p>We believe in sustainable farming practices with Islamic compliance.</p>
-          <p>Our commitment is halal certification, quality, freshness and supporting local Islamic agriculture.</p>
+          <div class="about-text-group">
+            <p>Capulong Farms Halal Division is a family-owned certified halal business.</p>
+            <p><i class="fas fa-map-marker-alt"></i> Located in Lanang Candaba Pampanga Philippines.</p>
+          </div>
+          <div class="about-text-group">
+            <p>We believe in sustainable farming practices with Islamic compliance.</p>
+            <p>Our commitment is halal certification, quality, freshness and supporting local Islamic agriculture.</p>
+          </div>
         </figcaption>
       </figure>
 
