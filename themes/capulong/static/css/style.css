@@ -885,6 +885,37 @@ main {
   .tab-button {
     font-size: 0.85rem;
   }
+
+  /* The cart button used to be pushed off the right edge here: at 320px it
+     spanned 308-344 against a 320px viewport, so two thirds of it could not
+     be tapped. Worst on the halal portal, whose first menu entry is six
+     characters longer ("Halal Capulong Farms" against "Capulong Farms").
+
+     Cause: below 480px the nav is pinned to one line (flex-wrap: nowrap) and
+     its items cannot break (white-space: nowrap), so its min-content width -
+     249px measured - beat its share of the "auto 1fr auto" grid. 1fr is
+     minmax(auto, 1fr), so that column never shrank and the cart was shoved
+     past the viewport instead.
+
+     The home entry is dropped rather than squeezed, because the logo next to
+     it is also a link to #home - so nothing becomes unreachable, and it buys
+     back far more width than any amount of letter-squeezing. It is the first
+     menu entry on both portals (weight = 1 in hugo.toml); if that order ever
+     changes, this selector follows the position, not the label.
+
+     min-width and wrap are the safety net: a longer label in future wraps on
+     to a second line rather than clipping a control again. */
+  .header-content > .main-nav {
+    min-width: 0;
+  }
+
+  .main-nav ul {
+    flex-wrap: wrap;
+  }
+
+  .main-nav ul li:first-child {
+    display: none;
+  }
 }
 
 /* =============================
