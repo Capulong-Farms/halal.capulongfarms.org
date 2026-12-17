@@ -10,9 +10,17 @@ theme = 'capulong'
   bms_api_url = "https://api.capulongfarms.org"
   portal_api_key = "CapulongBMS-2026-OnlineOrders-SecretKey"
   # Public Telegram username for the "Chat with us on Telegram" buttons.
-  # Queries only - never ordering. NOT the alarm group id from the Home
-  # Automation project, which is private and must stay off the site.
-  telegram_username = "capulongfarms"
+  # Queries only - never ordering.
+  #
+  # This is the BOT, not the farm's own @capulongfarms account, and that is
+  # the whole point: Telegram's Bot API only delivers messages addressed to a
+  # bot, so a query sent to the personal account reaches the phone and nothing
+  # else. Pointing here puts every Telegram query in the BMS Inbox beside
+  # Messenger and WhatsApp.
+  #
+  # NOT the alarm group id from the Home Automation project, which is private
+  # and must stay off the site.
+  telegram_username = "CapulongFarmsBot"
   portal_source = "portal-halal"
 
 # Disable default taxonomies
