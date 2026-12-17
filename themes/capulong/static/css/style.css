@@ -172,35 +172,105 @@ main {
 }
 
 /* =============================
-   About Section
+   Home split - farm photo (with the intro text over it) beside the map
+   Desktop: two columns. Phone: photo first, map underneath.
 ============================= */
-.about-content {
+.home-split {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 3rem;
-  align-items: center;
+  gap: 2rem;
+  align-items: stretch;
   margin-top: 3rem;
 }
 
+/* 1fr is minmax(auto,1fr): without this a wide map or a long line of text
+   pushes the column past its share and the row overflows the page. */
+.home-split > * {
+  min-width: 0;
+}
+
+/* min-height, not height: if the overlaid text ever runs taller than the
+   photo - a bigger font, a narrower phone, a translated line - the frame
+   grows instead of the words spilling out of it. */
 .about-image {
-  width: 100%;
-  height: 400px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 420px;
+  margin: 0;
   border-radius: 10px;
   overflow: hidden;
   box-shadow: var(--shadow-lg);
 }
 
-.about-image img {
+.about-image > img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
+/* position:relative lifts the caption above the absolutely placed photo
+   without needing a z-index. */
+.about-text {
+  position: relative;
+  margin: 0;
+  padding: 2.5rem 1.5rem 1.25rem;
+  background: linear-gradient(to top,
+              rgba(8, 28, 18, 0.90) 0%,
+              rgba(8, 28, 18, 0.72) 48%,
+              rgba(8, 28, 18, 0) 100%);
+}
+
 .about-text p {
-  margin-bottom: 1rem;
-  font-size: 1.1rem;
-  line-height: 1.8;
+  margin: 0 0 0.55rem;
+  font-size: 1.05rem;
+  line-height: 1.55;
   color: var(--white);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+}
+
+.about-text p:last-child {
+  margin-bottom: 0;
+}
+
+/* Still two columns, but each only ~350px wide, so the four lines wrap hard.
+   Without this the scrim covers 70% of the photo. */
+@media (min-width: 769px) and (max-width: 900px) {
+  .about-image {
+    min-height: 480px;
+  }
+
+  .about-text {
+    padding: 2.25rem 1.1rem 1.1rem;
+  }
+
+  .about-text p {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+}
+
+/* The map fills its column so the two panels end level on desktop. */
+.home-split .map-container {
+  align-items: stretch;
+}
+
+.home-split .map-wrapper {
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.home-split .map-wrapper iframe {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 250px;
 }
 
 /* =============================
@@ -453,6 +523,10 @@ main {
   background: #0084FF;
 }
 
+.telegram-float {
+  background: #229ED9;
+}
+
 /* =============================
    Footer
 ============================= */
@@ -508,18 +582,28 @@ main {
     font-size: 1rem;
   }
 
-  .about-content {
+  .home-split {
     grid-template-columns: 1fr;
-    gap: 2rem;
+    gap: 1.5rem;
     margin-top: 2rem;
   }
 
   .about-image {
-    height: 250px;
+    min-height: 340px;
+  }
+
+  .about-text {
+    padding: 2rem 1.1rem 1rem;
   }
 
   .about-text p {
-    font-size: 1rem;
+    font-size: 0.98rem;
+    line-height: 1.5;
+    margin-bottom: 0.45rem;
+  }
+
+  .home-split .map-wrapper iframe {
+    min-height: 220px;
   }
 
   .products-section {
@@ -651,9 +735,13 @@ main {
     padding: 1.5rem 0;
   }
 
+  .about-image {
+    min-height: 330px;
+  }
+
   .about-text p {
-    font-size: 1rem;
-    margin-bottom: 0.8rem;
+    font-size: 0.9rem;
+    margin-bottom: 0.4rem;
   }
 
   .products-section h2,
@@ -737,6 +825,18 @@ main {
 
   .hero h1 {
     font-size: 1.3rem;
+  }
+
+  .about-image {
+    min-height: 360px;
+  }
+
+  .about-text {
+    padding: 1.75rem 0.9rem 0.9rem;
+  }
+
+  .about-text p {
+    font-size: 0.84rem;
   }
 
   .products-grid {
@@ -1702,11 +1802,12 @@ main {
 }
 
 /* =============================
-   Contact Links Styling (WhatsApp, Messenger, Facebook)
+   Contact Links Styling (WhatsApp, Messenger, Facebook, Telegram)
 ============================= */
 .whatsapp-contact-link,
 .messenger-contact-link,
-.facebook-contact-link {
+.facebook-contact-link,
+.telegram-contact-link {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -1739,6 +1840,12 @@ main {
   background: rgba(24, 119, 242, 0.1);
 }
 
+/* Telegram Contact Link - queries only, never ordering */
+.telegram-contact-link {
+  color: #229ED9;
+  background: rgba(34, 158, 217, 0.1);
+}
+
 /* Hover States */
 .whatsapp-contact-link:hover {
   color: #20b358;
@@ -1767,10 +1874,20 @@ main {
   text-decoration: none;
 }
 
+.telegram-contact-link:hover {
+  color: #1C8DC4;
+  background: rgba(34, 158, 217, 0.2);
+  border-color: rgba(34, 158, 217, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(34, 158, 217, 0.3);
+  text-decoration: none;
+}
+
 /* Active States */
 .whatsapp-contact-link:active,
 .messenger-contact-link:active,
-.facebook-contact-link:active {
+.facebook-contact-link:active,
+.telegram-contact-link:active {
   transform: translateY(0);
 }
 
@@ -1786,10 +1903,15 @@ main {
   box-shadow: 0 2px 8px rgba(24, 119, 242, 0.2);
 }
 
+.telegram-contact-link:active {
+  box-shadow: 0 2px 8px rgba(34, 158, 217, 0.2);
+}
+
 /* Icon Styling */
 .whatsapp-contact-link i,
 .messenger-contact-link i,
-.facebook-contact-link i {
+.facebook-contact-link i,
+.telegram-contact-link i {
   font-size: 1.2rem;
   transition: all 0.3s ease;
 }
@@ -1804,6 +1926,10 @@ main {
 
 .facebook-contact-link i {
   color: #1877F2;
+}
+
+.telegram-contact-link i {
+  color: #229ED9;
 }
 
 /* Icon Hover Effects */
@@ -1822,11 +1948,17 @@ main {
   transform: scale(1.1);
 }
 
+.telegram-contact-link:hover i {
+  color: #1C8DC4;
+  transform: scale(1.1);
+}
+
 /* Mobile responsive styling for all contact links */
 @media (max-width: 768px) {
   .whatsapp-contact-link,
   .messenger-contact-link,
-  .facebook-contact-link {
+  .facebook-contact-link,
+  .telegram-contact-link {
     font-size: 0.9rem;
     padding: 0.4rem 0.8rem;
     min-height: 44px; /* Touch-friendly minimum size */
@@ -1837,7 +1969,8 @@ main {
   
   .whatsapp-contact-link i,
   .messenger-contact-link i,
-  .facebook-contact-link i {
+  .facebook-contact-link i,
+  .telegram-contact-link i {
     font-size: 1.1rem;
   }
 }
@@ -1882,6 +2015,10 @@ main {
 
 .messenger-float {
   background: #0084FF;
+}
+
+.telegram-float {
+  background: #229ED9;
 }
 
 /* Floating Messenger Button - specific styles for dialog context */
@@ -1953,7 +2090,8 @@ main {
 @media (max-width: 480px) {
   .whatsapp-contact-link,
   .messenger-contact-link,
-  .facebook-contact-link {
+  .facebook-contact-link,
+  .telegram-contact-link {
     font-size: 0.85rem;
     padding: 0.5rem;
     width: 100%;
@@ -2638,8 +2776,13 @@ main {
   text-align: center;
   text-transform: uppercase;
   white-space: nowrap;
-  color: rgba(220, 20, 60, 0.16);
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.3);
+  /* The band crosses both the dark green hero and the white product grid, so
+     it carries two outlines: a pale stroke that lifts it off the dark, and a
+     dark shadow that gives it an edge on the light. Crimson alone at low
+     opacity disappeared against the hero. */
+  color: rgba(214, 24, 56, 0.38);
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.40);
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.30);
 }
 
 @media (max-width: 480px) {

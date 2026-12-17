@@ -8,20 +8,22 @@
       <p>Halal certified fresh produce and farm supplies delivered from our farm to your table</p>
     </div>
 
-    <div class="about-content" style="margin-top: 3rem;">
-      <div class="about-image">
+    <!-- The intro text is laid over the farm photo, with the map beside it.
+         Desktop: photo left, map right. Phone: photo first, map underneath.
+         Styling is .home-split / .about-image / .about-text in style.css. -->
+    <div class="home-split">
+      <figure class="about-image">
         <img src="/images/halal-photo.jpg" alt="Capulong Farms Halal Division">
-      </div>
+        <figcaption class="about-text">
+          <p>Capulong Farms Halal Division is a family-owned certified halal business.</p>
+          <p><i class="fas fa-map-marker-alt"></i> Located in Lanang Candaba Pampanga Philippines.</p>
+          <p>We believe in sustainable farming practices with Islamic compliance.</p>
+          <p>Our commitment is halal certification, quality, freshness and supporting local Islamic agriculture.</p>
+        </figcaption>
+      </figure>
 
-      <div class="about-text">
-        <p style="color: white;">Capulong Farms Halal Division is a family-owned certified halal business.</p>
-        <p style="color: white;"><i class="fas fa-map-marker-alt"></i> Located in Lanang Candaba Pampanga Philippines.</p>
-        <p style="color: white;">We believe in sustainable farming practices with Islamic compliance.</p>
-        <p style="color: white;">Our commitment is halal certification, quality, freshness and supporting local Islamic agriculture.</p>
-      </div>
-      
       <!-- Google Map -->
-      <div class="map-container" style="margin-top: 2rem;">
+      <div class="map-container">
         <div class="map-wrapper">
           <iframe 
             src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3858.234567!2d120.8118167!3d15.1142611!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMTXCsDA2JzUxLjM0Ik4gMTIwwrA0OCc0Mi41NCJF!5e0!3m2!1sen!2sph!4v1699876543210&q=15.1142611,120.8118167(Capulong+Farms)"
@@ -47,7 +49,7 @@
       <div class="contact-info">
         <h3>How to Order</h3>
         <p>Click the Product photo to add in the Cart or adjust order quantity in the Add to Cart section on each product, and press the Cart trolley button to review your order. Then press <strong>Order Online</strong> — fill in your name, phone, and delivery address, and we'll confirm availability and arrange delivery.</p>
-        <p>For questions before ordering, use the WhatsApp or Messenger buttons at the bottom-right of the page.</p>
+        <p>For questions before ordering, use the WhatsApp, Messenger or Telegram buttons at the bottom-right of the page. Orders themselves are placed through the cart above.</p>
         <p class="track-cta">
           Already ordered?
           <button type="button" class="track-cta-btn" onclick="openTrackOrder()">
@@ -68,6 +70,11 @@
           <p>
             <a href="https://www.facebook.com/share/1A1hf1n4rs/" class="facebook-contact-link" target="_blank">
               <i class="fab fa-facebook"></i> Facebook
+            </a>
+          </p>
+          <p>
+            <a href="https://t.me/{{ .Site.Params.telegram_username }}" class="telegram-contact-link" target="_blank" rel="noopener noreferrer">
+              <i class="fab fa-telegram-plane"></i> Telegram
             </a>
           </p>
         </div>

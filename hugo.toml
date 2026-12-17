@@ -9,6 +9,10 @@ theme = 'capulong'
   gcash_qr_image = "/images/gcash-qr.png"
   bms_api_url = "https://api.capulongfarms.org"
   portal_api_key = "CapulongBMS-2026-OnlineOrders-SecretKey"
+  # Public Telegram username for the "Chat with us on Telegram" buttons.
+  # Queries only - never ordering. NOT the alarm group id from the Home
+  # Automation project, which is private and must stay off the site.
+  telegram_username = "capulongfarms"
   portal_source = "portal-halal"
 
 # Disable default taxonomies
