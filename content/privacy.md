@@ -38,10 +38,17 @@ name `capulong_cart`. It never leaves your device until you place an order, it
 expires on its own after 7 days, and clearing your browser data erases it. We
 cannot see it.
 
-Two companies necessarily see your internet address when a page loads, because
-they deliver the page to you: **Cloudflare**, which hosts and protects both
-sites, and **cdnjs (also Cloudflare)**, which serves the icon font the pages
-use. Neither is given your name, and we do not look at their logs for marketing.
+One company necessarily sees your internet address when a page loads, because
+it delivers the page to you: **Cloudflare**, which hosts and protects both
+sites. It is not given your name, and we do not look at its logs for marketing.
+
+Until December 2026 the pages also fetched an icon font from **cdnjs**, which
+meant a second company saw your address on every visit. The icons are now part
+of the page itself, so that request no longer happens.
+
+The one other thing a page loads from elsewhere is the **Google Map** on the
+home page, which is an embedded map and tells Google you opened the page that
+contains it.
 
 ## When you place an order
 

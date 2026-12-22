@@ -693,7 +693,7 @@ function resetSubmitButton() {
   const btn = document.getElementById('submit-order-btn');
   if (!btn) return;
   btn.disabled = false;
-  btn.innerHTML = '<i class="fas fa-check"></i> Place Order';
+  btn.innerHTML = '<i class="ic" aria-hidden="true"><svg viewBox="0 0 512 512"><use href="#i-check"></use></svg></i> Place Order';
 }
 
 function openOrderForm() {
@@ -801,7 +801,7 @@ async function submitOnlineOrder(event) {
   _submitting = true;
   // Locked here rather than deep inside, so the second tap finds it dead.
   const b = document.getElementById('submit-order-btn');
-  if (b) { b.disabled = true; b.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...'; }
+  if (b) { b.disabled = true; b.innerHTML = '<i class="ic ic-spin" aria-hidden="true"><svg viewBox="0 0 512 512"><use href="#i-spinner"></use></svg></i> Submitting...'; }
   try { await placeOnlineOrder(); } finally { _submitting = false; }
 }
 
@@ -1083,7 +1083,7 @@ function renderCartItems() {
           </div>
           <div class="cart-item-total">₱${itemTotal.toFixed(2)}</div>
           <button class="cart-remove-btn" onclick="removeFromCart(${index})" title="Remove item">
-            <i class="fas fa-times"></i>
+            <i class="ic" aria-hidden="true"><svg viewBox="0 0 352 512"><use href="#i-times"></use></svg></i>
           </button>
         </div>
       </div>
@@ -1219,7 +1219,7 @@ async function submitTrackOrder(event) {
   }
 
   var original = btn ? btn.innerHTML : '';
-  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking...'; }
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="ic ic-spin" aria-hidden="true"><svg viewBox="0 0 512 512"><use href="#i-spinner"></use></svg></i> Checking...'; }
 
   try {
     var url = BMS_API_URL + '/api/order-status?ref=' + encodeURIComponent(ref) +

@@ -188,7 +188,7 @@ function populateDealDialog(product) {
           <img src="${product.image}" alt="${product.name}" loading="lazy" onerror="this.src='/images/placeholder.png'">
           <div class="available-icon">✔</div>
           ${discountHtml}
-          <div class="deal-of-the-day-badge"><i class="fas fa-star"></i> Deal!</div>
+          <div class="deal-of-the-day-badge"><i class="ic" aria-hidden="true"><svg viewBox="0 0 576 512"><use href="#i-star"></use></svg></i> Deal!</div>
         </a>
       </div>
       <div class="product-details">
@@ -203,7 +203,7 @@ function populateDealDialog(product) {
           </div>
         </div>
         <button class="add-to-cart-btn" onclick="addDealToCartWithQuantity('${product.name}', '${product.price}', '${productId}', ${product.discount})">
-          <i class="fas fa-shopping-cart"></i> Add to Cart
+          <i class="ic" aria-hidden="true"><svg viewBox="0 0 576 512"><use href="#i-shopping-cart"></use></svg></i> Add to Cart
         </button>
       </div>
     </div>

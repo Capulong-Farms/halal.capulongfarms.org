@@ -10,7 +10,6 @@
     {{ partial "schema.html" . }}
 
     <link rel="stylesheet" href="{{ "css/style.css" | relURL }}?v=2026121704">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     
     <!-- Meta tags for JS configuration -->
     <meta name="whatsapp-number" content="{{ .Site.Params.whatsapp_number }}">
@@ -19,6 +18,11 @@
     <meta name="portal-source" content="{{ .Site.Params.portal_source }}">
 </head>
 <body>
+    {{/* The icon sprite, inline, before anything that references it. This is
+         what replaced the Font Awesome stylesheet: fifteen symbols, ~3 KB
+         gzipped, with no third party between a visitor and the first paint. */}}
+    {{ partial "icons.html" . }}
+
     <!-- Trial notice watermark - shown on every page view -->
     <div class="trial-watermark" aria-hidden="true">
       <span>Website On Trial Survey<br>Won't Be Active Until April 2027</span>
@@ -34,7 +38,14 @@
     {{ partial "contacts-button.html" . }}
     
     <!-- JavaScript Files -->
-    <script src="{{ "js/ph-towns.js" | relURL }}?v=2026121704"></script>
+    {{/* defer, like the other two. This is a 31 KB table of 1,632 towns that
+         nothing reads until the order form is opened, and without defer it
+         blocked the first paint of every visit. Defer keeps the execution
+         order - ph-towns.js still runs before cart.js - so the province list
+         is guaranteed present; loading it on demand instead would trade 13 KB
+         gzipped against the chance of an order form with no provinces in it,
+         which is not a trade a shop should take. */}}
+    <script src="{{ "js/ph-towns.js" | relURL }}?v=2026121704" defer></script>
     <script src="{{ "js/cart.js" | relURL }}?v=2026121704" defer></script>
     <script src="{{ "js/app.js" | relURL }}?v=2026121704" defer></script>
     

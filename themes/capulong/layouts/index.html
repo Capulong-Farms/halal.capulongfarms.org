@@ -22,7 +22,7 @@
         <figcaption class="about-text">
           <div class="about-text-group">
             <p>Capulong Farms Halal Division is a family-owned certified halal business.</p>
-            <p><i class="fas fa-map-marker-alt"></i> Located in Lanang Candaba Pampanga Philippines.</p>
+            <p><i class="ic" aria-hidden="true"><svg viewBox="0 0 384 512"><use href="#i-map-marker-alt"></use></svg></i> Located in Lanang Candaba Pampanga Philippines.</p>
           </div>
           <div class="about-text-group">
             <p>We believe in sustainable farming practices with Islamic compliance.</p>
@@ -62,28 +62,28 @@
         <p class="track-cta">
           Already ordered?
           <button type="button" class="track-cta-btn" onclick="openTrackOrder()">
-            <i class="fas fa-truck"></i> Track your order
+            <i class="ic" aria-hidden="true"><svg viewBox="0 0 640 512"><use href="#i-truck"></use></svg></i> Track your order
           </button>
         </p>
         <div class="contact-details">
           <p>
             <a href="https://wa.me/{{ .Site.Params.whatsapp_number }}" class="whatsapp-contact-link">
-              <i class="fab fa-whatsapp"></i> WhatsApp Business
+              <i class="ic" aria-hidden="true"><svg viewBox="0 0 448 512"><use href="#i-whatsapp"></use></svg></i> WhatsApp Business
             </a>
           </p>
           <p>
             <a href="https://m.me/61582708015159" class="messenger-contact-link">
-              <i class="fab fa-facebook-messenger"></i> Messenger
+              <i class="ic" aria-hidden="true"><svg viewBox="0 0 512 512"><use href="#i-facebook-messenger"></use></svg></i> Messenger
             </a>
           </p>
           <p>
             <a href="https://www.facebook.com/share/1A1hf1n4rs/" class="facebook-contact-link" target="_blank">
-              <i class="fab fa-facebook"></i> Facebook
+              <i class="ic" aria-hidden="true"><svg viewBox="0 0 512 512"><use href="#i-facebook"></use></svg></i> Facebook
             </a>
           </p>
           <p>
             <a href="https://t.me/{{ .Site.Params.telegram_username }}" class="telegram-contact-link" target="_blank" rel="noopener noreferrer">
-              <i class="fab fa-telegram-plane"></i> Telegram
+              <i class="ic" aria-hidden="true"><svg viewBox="0 0 448 512"><use href="#i-telegram-plane"></use></svg></i> Telegram
             </a>
           </p>
         </div>
@@ -146,7 +146,7 @@
                 {{ end }}
                 {{ if .deal_of_the_day }}
                   <div class="deal-of-the-day-badge">
-                    <span class="deal-badge-icon"><i class="fas fa-star"></i></span>
+                    <span class="deal-badge-icon"><i class="ic" aria-hidden="true"><svg viewBox="0 0 576 512"><use href="#i-star"></use></svg></i></span>
                     <span class="deal-badge-text">Deal!</span>
                   </div>
                 {{ end }}
@@ -168,7 +168,7 @@
           {{ if .price_on_request }}
           <div style="padding: 0.25rem 0.5rem 0.75rem;">
             <button class="add-to-cart-btn whatsapp-inquiry-btn" onclick="inquireAbout('{{ .name }}')">
-              <i class="fab fa-whatsapp"></i> Inquire for Price
+              <i class="ic" aria-hidden="true"><svg viewBox="0 0 448 512"><use href="#i-whatsapp"></use></svg></i> Inquire for Price
             </button>
           </div>
           {{ else }}
@@ -182,7 +182,7 @@
           </div>
           <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
             <button class="add-to-cart-btn" onclick="addToCartWithQuantity('{{ .name }}', '{{ .price }}', '{{ .name | urlize }}', {{ .discount }})">
-              <i class="fas fa-shopping-cart"></i> Add to Cart
+              <i class="ic" aria-hidden="true"><svg viewBox="0 0 576 512"><use href="#i-shopping-cart"></use></svg></i> Add to Cart
             </button>
           </div>
           {{ end }}
@@ -203,7 +203,7 @@
 <div id="cart-modal" class="cart-modal">
   <div class="cart-modal-content">
     <div class="cart-modal-header">
-      <h2><i class="fas fa-shopping-cart"></i> Your Cart</h2>
+      <h2><i class="ic" aria-hidden="true"><svg viewBox="0 0 576 512"><use href="#i-shopping-cart"></use></svg></i> Your Cart</h2>
       <button class="cart-modal-close" onclick="closeCartModal()">&times;</button>
     </div>
     <div class="cart-modal-body">
@@ -211,7 +211,7 @@
         <!-- Cart items will be populated here -->
       </div>
       <div id="cart-empty" class="cart-empty" style="display: none;">
-        <i class="fas fa-shopping-cart"></i>
+        <i class="ic" aria-hidden="true"><svg viewBox="0 0 576 512"><use href="#i-shopping-cart"></use></svg></i>
         <p>Your cart is empty</p>
         <p>Browse our products and add items to your cart</p>
       </div>
@@ -222,10 +222,10 @@
       </div>
       <div class="cart-actions-modal">
         <button class="cart-btn cart-btn-secondary" onclick="clearCart()">
-          <i class="fas fa-trash"></i> Clear Cart
+          <i class="ic" aria-hidden="true"><svg viewBox="0 0 448 512"><use href="#i-trash"></use></svg></i> Clear Cart
         </button>
         <button class="cart-btn cart-btn-primary" onclick="openOrderForm()">
-          <i class="fas fa-shopping-bag"></i> Order Online
+          <i class="ic" aria-hidden="true"><svg viewBox="0 0 448 512"><use href="#i-shopping-bag"></use></svg></i> Order Online
         </button>
       </div>
     </div>
@@ -236,7 +236,7 @@
 <div id="order-form-modal" class="order-form-modal" style="display:none;">
   <div class="order-form-content">
     <div class="cart-modal-header">
-      <h2><i class="fas fa-shopping-bag"></i> Place Your Order</h2>
+      <h2><i class="ic" aria-hidden="true"><svg viewBox="0 0 448 512"><use href="#i-shopping-bag"></use></svg></i> Place Your Order</h2>
       <button class="cart-modal-close" onclick="closeOrderForm()">&times;</button>
     </div>
     <div class="order-form-body">
@@ -318,10 +318,10 @@
         </p>
         <div class="cart-actions-modal" style="margin-top: 1rem;">
           <button type="button" class="cart-btn cart-btn-secondary" onclick="closeOrderForm()">
-            <i class="fas fa-arrow-left"></i> Back to Cart
+            <i class="ic" aria-hidden="true"><svg viewBox="0 0 448 512"><use href="#i-arrow-left"></use></svg></i> Back to Cart
           </button>
           <button type="submit" class="cart-btn cart-btn-primary" id="submit-order-btn">
-            <i class="fas fa-check"></i> Place Order
+            <i class="ic" aria-hidden="true"><svg viewBox="0 0 512 512"><use href="#i-check"></use></svg></i> Place Order
           </button>
         </div>
       </form>
@@ -333,7 +333,7 @@
 <div id="track-modal" class="order-form-modal" style="display:none;">
   <div class="order-form-content">
     <div class="cart-modal-header">
-      <h2><i class="fas fa-truck"></i> Track Your Order</h2>
+      <h2><i class="ic" aria-hidden="true"><svg viewBox="0 0 640 512"><use href="#i-truck"></use></svg></i> Track Your Order</h2>
       <button class="cart-modal-close" onclick="closeTrackOrder()">&times;</button>
     </div>
     <div class="order-form-body">
@@ -352,7 +352,7 @@
         </p>
         <div class="order-form-actions">
           <button type="submit" class="cart-btn cart-btn-primary" id="track-submit-btn">
-            <i class="fas fa-search"></i> Check
+            <i class="ic" aria-hidden="true"><svg viewBox="0 0 512 512"><use href="#i-search"></use></svg></i> Check
           </button>
         </div>
       </form>
@@ -364,7 +364,7 @@
 <!-- 🌟 Deal of the Day Floating Dialog -->
 <div id="deal-of-the-day-dialog" class="deal-dialog" style="display: none;">
   <div class="deal-dialog-header">
-    <h3><i class="fas fa-star"></i> Deal of the Day</h3>
+    <h3><i class="ic" aria-hidden="true"><svg viewBox="0 0 576 512"><use href="#i-star"></use></svg></i> Deal of the Day</h3>
     <button class="deal-dialog-close" onclick="closeDealDialog()">&times;</button>
   </div>
   <div class="deal-dialog-content">

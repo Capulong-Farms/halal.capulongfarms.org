@@ -3205,3 +3205,36 @@ main {
 }
 
 .order-privacy-note a { color: var(--primary-color); }
+
+/* =============================
+   Icons (inline SVG sprite)
+============================= */
+/* The sprite itself is markup, not a picture - it only defines symbols. */
+.icon-sprite { display: none; }
+
+/* The <i> stays as the sizing and colour hook. Two dozen rules above set
+   font-size and color on an `i` inside a button or contact link; keeping the
+   element means every one of them still works, because the svg inside is one
+   em tall and filled with currentColor. See partials/icons.html. */
+i.ic {
+  display: inline-block;
+  line-height: 1;
+  vertical-align: -0.125em;
+}
+
+/* EACH INLINE <svg> CARRIES ITS OWN viewBox, and that is load-bearing. An
+   <svg> with no viewBox has no intrinsic ratio, so width:auto resolves against
+   the containing block instead - which stretched the header's Deal and Cart
+   buttons across half the page. With the viewBox present the ratio is
+   intrinsic and width:auto gives each icon its true width, exactly as Font
+   Awesome's per-icon widths did. */
+i.ic > svg {
+  display: block;
+  height: 1em;
+  width: auto;
+  fill: currentColor;
+}
+
+/* Font Awesome's stylesheet supplied .fa-spin; nothing else does now. */
+i.ic-spin > svg { animation: ic-spin 1.6s linear infinite; }
+@keyframes ic-spin { to { transform: rotate(360deg); } }
