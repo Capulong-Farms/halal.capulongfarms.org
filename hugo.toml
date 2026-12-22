@@ -96,6 +96,12 @@ enableRobotsTXT = true
 [[module.mounts]]
   source = 'static/images'
   target = 'assets/images'
+[[module.mounts]]
+  source = 'themes/capulong/static/css'
+  target = 'assets/css'
+[[module.mounts]]
+  source = 'themes/capulong/static/js'
+  target = 'assets/js'
 
 # Disable default taxonomies
 disableKinds = ["taxonomy", "term"]

@@ -9,7 +9,17 @@
     {{ partial "head-meta.html" . }}
     {{ partial "schema.html" . }}
 
-    <link rel="stylesheet" href="{{ "css/style.css" | relURL }}?v=2026121704">
+    {{/* CACHE BUSTING IS AUTOMATIC NOW - do not reintroduce ?v=.
+         It used to be a hand-typed ?v=YYYYMMDDnn in four places here, bumped
+         by remembering to. Forgetting it ships a change nobody can see and
+         has already produced a bug report for work that was in fact finished.
+         fingerprint hashes the file's CONTENT into its name, so the URL
+         changes when and only when the file does - and cannot change when it
+         has not, which is the half a date string gets wrong.
+         The theme's css/ and js/ are mounted into assets/ in hugo.toml to
+         make this reachable; nothing moved on disk. */}}
+    {{ $css := resources.Get "css/style.css" | fingerprint "md5" }}
+    <link rel="stylesheet" href="{{ $css.RelPermalink }}">
     
     <!-- Meta tags for JS configuration -->
     <meta name="whatsapp-number" content="{{ .Site.Params.whatsapp_number }}">
@@ -46,9 +56,9 @@
          is guaranteed present; loading it on demand instead would trade 13 KB
          gzipped against the chance of an order form with no provinces in it,
          which is not a trade a shop should take. */}}
-    <script src="{{ "js/ph-towns.js" | relURL }}?v=2026121704" defer></script>
-    <script src="{{ "js/cart.js" | relURL }}?v=2026121704" defer></script>
-    <script src="{{ "js/app.js" | relURL }}?v=2026121704" defer></script>
+    {{ $phtowns := resources.Get "js/ph-towns.js" | fingerprint "md5" }}<script src="{{ $phtowns.RelPermalink }}" defer></script>
+    {{ $cart := resources.Get "js/cart.js" | fingerprint "md5" }}<script src="{{ $cart.RelPermalink }}" defer></script>
+    {{ $app := resources.Get "js/app.js" | fingerprint "md5" }}<script src="{{ $app.RelPermalink }}" defer></script>
     
     <!-- Active Navigation Link Detection Script -->
     <script>
