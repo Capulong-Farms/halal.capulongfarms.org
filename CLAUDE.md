@@ -27,7 +27,7 @@ hugo --gc          # Clean build cache
 
 ## JS and Template Files
 
-`cart.js`, `app.js`, `style.css`, `baseof.html`, and all partials are **kept byte-for-byte identical** with the main site. When changing shared logic, apply the change to both repos and verify with `diff`.
+`cart.js`, `app.js`, `style.css`, `baseof.html`, all partials and `content/privacy.md` are **kept byte-for-byte identical** with the main site. When changing shared logic, apply the change to both repos and then run **`../check-portal-parity.sh`** from the workspace root — it compares all 17 shared files and exits non-zero on drift. Do not rely on remembering: the failure is silent, and the halal site simply keeps the bug.
 
 The only legitimately different template file is `themes/capulong/layouts/index.html` — branding text and hero image only; the product grid, cart, search, and order form logic are identical.
 
