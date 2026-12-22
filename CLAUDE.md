@@ -49,5 +49,5 @@ Previously this repo had a `wrangler.jsonc` that caused it to deploy as a **Clou
 ## Contact Configuration
 
 - **WhatsApp**: `966542761620` (in `hugo.toml` → `params.whatsapp_number`)
-- **Messenger ID**: `61582708015159` hardcoded in **3 places across 3 files** — `app.js`, `index.html`, `partials/contacts-button.html`. Update all if changed.
+- **Messenger ID**: now `hugo.toml` → `params.messenger_id` → meta tag `messenger-id`, one place per portal, as on the main site. No longer hardcoded in three files.
 - **GCash QR**: `hugo.toml` → `params.gcash_qr_image`

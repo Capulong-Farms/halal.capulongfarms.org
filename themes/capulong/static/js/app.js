@@ -2,6 +2,10 @@
 document.addEventListener("DOMContentLoaded", function() {
   // Set WhatsApp number globally for cart.js
   window.WHATSAPP_NUMBER = document.querySelector('meta[name="whatsapp-number"]')?.content || '966542761620';
+  // Same route as the WhatsApp number: a static .js file cannot read
+  // hugo.toml, so baseof.html puts the value in a meta tag. The literal is
+  // kept only as a fallback for a cached page served without the tag.
+  window.MESSENGER_ID = document.querySelector('meta[name="messenger-id"]')?.content || '61582708015159';
   
   updateCartCount();
   addMobileEventListeners();
@@ -69,7 +73,7 @@ function getContactMessage() {
 // Attach click handlers to floating/contact anchors (whatsapp & messenger)
 function attachFloatingContactHandlers() {
   const whatsappNumber = window.WHATSAPP_NUMBER || '966542761620';
-  const messengerId = '61582708015159';
+  const messengerId = window.MESSENGER_ID;
 
   const selectors = [
     'a[href*="wa.me"]',
