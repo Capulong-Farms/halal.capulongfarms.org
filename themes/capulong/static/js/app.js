@@ -356,3 +356,34 @@ function clearProductSearch() {
     handleProductSearch('');
   }
 }
+
+// ── Keep --header-h equal to the header's actual height ──────────────
+// style.css carries a measured value per breakpoint, which is what the first
+// paint uses. This corrects it from the live element afterwards, and that is
+// the part that stops the problem coming back: the old code hard-coded six
+// offsets across three breakpoints, the logo sizes changed later, and nothing
+// connected the two - so the page spent a year with its top 8px underneath
+// the header at desktop and 22px of dead space at phone width.
+//
+// The header is position:fixed, so nothing else reveals when it changes size:
+// it does not push the page down, it just quietly covers more of it. A nav
+// that wraps to two lines at some width between the breakpoints would do it.
+function syncHeaderHeight() {
+  const header = document.querySelector('.site-header');
+  if (!header) return;
+  const h = Math.round(header.getBoundingClientRect().height);
+  if (h > 0) document.documentElement.style.setProperty('--header-h', h + 'px');
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  syncHeaderHeight();
+  // Again after load: a webfont or the logo arriving late can change the
+  // height after DOMContentLoaded has already run.
+  window.addEventListener('load', syncHeaderHeight);
+  if (window.ResizeObserver) {
+    const header = document.querySelector('.site-header');
+    if (header) new ResizeObserver(syncHeaderHeight).observe(header);
+  } else {
+    window.addEventListener('resize', syncHeaderHeight);
+  }
+});

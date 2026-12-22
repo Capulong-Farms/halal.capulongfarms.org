@@ -9,7 +9,15 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 70px;
+  /* Every offset below the fixed header comes from --header-h. Before this
+     there were six separate numbers across three breakpoints and not one of
+     them matched the header: at desktop it stands 78px tall (a 46px logo plus
+     2rem of padding) while main began at 70px, so the top 8px of the page sat
+     underneath it - and at 480px the numbers over-corrected the other way and
+     left 22px of dead space. They were hand-tuned once and the logo sizes
+     moved afterwards. app.js also measures the real header and writes the
+     exact value back into this variable, so it cannot drift again. */
+  scroll-padding-top: var(--header-h);
 }
 
 :root {
@@ -23,6 +31,13 @@ html {
   --shadow-sm: 0 2px 8px rgba(0,0,0,0.1);
   --shadow-md: 0 4px 12px rgba(0,0,0,0.15);
   --shadow-lg: 0 8px 20px rgba(0,0,0,0.2);
+
+  /* Measured in a browser, not computed: 80px, which is the 46px logo plus
+     2rem of padding plus ~2px the arithmetic does not predict. These values
+     only govern the FIRST PAINT - app.js measures the live header immediately
+     afterwards and writes the exact figure back - so they want to be close,
+     not perfect. The other two carry the same +2px. */
+  --header-h: 80px;
 }
 
 html, body {
@@ -141,14 +156,17 @@ img:not([src]) {
    Main Content
 ============================= */
 main {
-  margin-top: 70px;
+  margin-top: var(--header-h);
 }
 
-/* Offset anchor sections so the fixed header doesn't cover the title */
+/* Offset anchor sections so the fixed header doesn't cover the title.
+   scroll-margin-top on the sections themselves, not scroll-padding on html:
+   body { height: 100% } shifts the scroll container and the padding version
+   silently stops working. */
 .hero,
 .products-section,
 .contact-section {
-  scroll-margin-top: 65px;
+  scroll-margin-top: var(--header-h);
 }
 
 /* =============================
@@ -592,14 +610,9 @@ main {
     font-size: 0.85rem;
   }
 
-  main {
-    margin-top: 65px;
-  }
-
-  .hero,
-  .products-section,
-  .contact-section {
-    scroll-margin-top: 60px;
+  /* 38px logo + 1.6rem padding */
+  :root {
+    --header-h: 66px;
   }
 
   .hero {
@@ -744,14 +757,9 @@ main {
     text-decoration: none !important;
   }
 
-  main {
-    margin-top: 75px;
-  }
-
-  .hero,
-  .products-section,
-  .contact-section {
-    scroll-margin-top: 70px;
+  /* the leaf mark alone, 34px, + 1.2rem padding */
+  :root {
+    --header-h: 56px;
   }
 
   .hero h1 {
