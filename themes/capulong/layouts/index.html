@@ -18,7 +18,7 @@
          Styling is .home-split / .about-image / .about-text in style.css. -->
     <div class="home-split">
       <figure class="about-image about-image-split">
-        <img src="/images/halal-photo.jpg" alt="Capulong Farms Halal Division">
+        {{ partial "img.html" (dict "src" "/images/halal-photo.jpg" "alt" "Capulong Farms Halal Division" "widths" (slice 480 800) "sizes" "(min-width: 769px) 48vw, 94vw" "eager" true) }}
         <figcaption class="about-text">
           <div class="about-text-group">
             <p>Capulong Farms Halal Division is a family-owned certified halal business.</p>
@@ -92,7 +92,7 @@
         <h3>Payment via GCash</h3>
         <p>Scan the QR code below to pay via GCash:</p>
         <div class="gcash-qr">
-          <img src="{{ .Site.Params.gcash_qr_image }}" alt="GCash QR Code">
+          {{ partial "img.html" (dict "src" .Site.Params.gcash_qr_image "alt" "GCash QR Code" "widths" (slice 300 600) "sizes" "300px") }}
         </div>
       </div>
     </div>
@@ -306,7 +306,7 @@
           <!-- Inline display:none on purpose, same reason as #order-form-modal: toggled by togglePaymentFields() -->
           <div id="order-payment-qr" class="order-payment-qr" style="display:none;">
             <p class="order-payment-step">1. Scan and pay <strong id="order-pay-amount">&#8369;0.00</strong></p>
-            <img src="{{ .Site.Params.gcash_qr_image }}" alt="GCash / QR Ph payment code" loading="lazy">
+            {{ partial "img.html" (dict "src" .Site.Params.gcash_qr_image "alt" "GCash / QR Ph payment code" "widths" (slice 300 600) "sizes" "300px") }}
             <label class="order-payment-step" for="order-payment-ref">2. Enter the reference no. from your receipt</label>
             <input type="text" id="order-payment-ref" maxlength="40" autocomplete="off" placeholder="e.g. 1234 567 891011">
             <small class="order-payment-note">We'll check your payment and confirm your order. No reference yet? Place the order and send it to us later via WhatsApp.</small>

@@ -1,0 +1,53 @@
+{{/*
+  A non-product image, sized and given its intrinsic dimensions.
+
+  partials/product-img.html handles the catalogue, which is driven by
+  data/products.yaml. This one is for the handful of images written straight
+  into index.html - the hero photo and the GCash QR - which the catalogue
+  partial knows nothing about.
+
+    {{ partial "img.html" (dict "src" "/images/farm-photo.jpg"
+                                "alt" "Capulong Farms"
+                                "widths" (slice 640 960 1280)
+                                "sizes" "(min-width: 769px) 50vw, 100vw"
+                                "eager" true) }}
+
+  WHY THIS EXISTS AT ALL: the GCash QR is a 3.0 MB PNG, and the stylesheet
+  draws it 300 px wide. It is on the Buy & Pay section and again inside the
+  order form, so the one image a customer needs in order to PAY was the
+  heaviest thing on the site by a wide margin.
+
+  FORMAT IS NOT CHANGED. Hugo keeps the source format through Resize, and
+  that matters here: a QR code is hard edges and flat colour, which PNG keeps
+  exactly and JPEG smears into ringing artefacts - on the one image that has
+  to survive being pointed at by a camera.
+
+  width and height are the SOURCE's. The browser wants the ratio, not the
+  chosen variant, and stating it reserves the right box before the image
+  arrives instead of shoving the page down when it does.
+*/}}
+{{- $src := .src -}}
+{{- $alt := .alt -}}
+{{- $widths := .widths | default (slice 640) -}}
+{{- $sizes := .sizes | default "100vw" -}}
+{{- $class := .class | default "" -}}
+{{- $eager := .eager | default false -}}
+{{- $res := resources.Get (strings.TrimPrefix "/" $src) -}}
+{{- if and $res (ge $res.Width (index $widths 0)) -}}
+  {{- $set := slice -}}
+  {{- $largest := $res -}}
+  {{- range $w := $widths -}}
+    {{- if ge $res.Width $w -}}
+      {{- $v := $res.Resize (printf "%dx q82" $w) -}}
+      {{- $set = $set | append (printf "%s %dw" $v.RelPermalink $w) -}}
+      {{- $largest = $v -}}
+    {{- end -}}
+  {{- end -}}
+  <img src="{{ $largest.RelPermalink }}"{{ with $class }} class="{{ . }}"{{ end }}
+       srcset="{{ delimit $set ", " }}" sizes="{{ $sizes }}"
+       width="{{ $res.Width }}" height="{{ $res.Height }}" alt="{{ $alt }}"
+       {{ if $eager }}fetchpriority="high" decoding="async"{{ else }}loading="lazy" decoding="async"{{ end }}>
+{{- else -}}
+  <img src="{{ $src | relURL }}"{{ with $class }} class="{{ . }}"{{ end }} alt="{{ $alt }}"
+       {{ if $eager }}fetchpriority="high"{{ else }}loading="lazy"{{ end }} decoding="async">
+{{- end -}}

@@ -47,9 +47,16 @@
        desktop, and each mobile breakpoint lands near a quarter of the
        viewport. Get this wrong and the browser picks the wrong file - too
        small looks soft, too large undoes the whole exercise. */}}
+  {{/* width and height are the SOURCE's, not the variant's: the browser only
+       wants the ratio, and it reserves the right box before a single byte of
+       the photo arrives. Without them each card grew as its picture landed and
+       shoved the grid below it down the page - worst on the slow connections
+       that can least afford it. Taken from the file rather than assumed to be
+       1200x1200, because the older photos predate Product Studio. */}}
   <img src="{{ $largest.RelPermalink }}"
        srcset="{{ delimit $set ", " }}"
        sizes="(min-width: 769px) 190px, (min-width: 481px) 23vw, 28vw"
+       width="{{ $res.Width }}" height="{{ $res.Height }}"
        alt="{{ $p.name }}" loading="lazy" decoding="async"
        onerror="this.src='/images/placeholder.png'">
 {{- else -}}
