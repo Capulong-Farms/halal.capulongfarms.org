@@ -1,0 +1,50 @@
+{{/*
+  Social sharing, canonical URL and icons.
+
+  This partial is byte-for-byte identical between the two portals, like every
+  other shared file: everything that differs between them comes from that
+  portal's own hugo.toml (brand, og_image, theme_color) or from the page's
+  own front matter. Do not branch on the site inside here.
+
+  WHY IT EXISTS: this farm's traffic arrives through Messenger, WhatsApp,
+  Telegram and Facebook posts. Without og:image a shared link shows the title
+  and description but no picture - or whichever product photo the crawler
+  happens to scrape off a page carrying 130 of them. The share card is a
+  fixed, deliberate 1200x630 image instead.
+*/}}
+
+{{- $brand := .Site.Params.brand | default .Site.Title -}}
+{{- $desc := .Description | default .Site.Params.description -}}
+{{- $title := cond .IsHome (.Site.Params.og_title | default .Site.Title) (printf "%s - %s" .Title $brand) -}}
+{{- $ogimg := absURL (.Site.Params.og_image | default "images/og-cover.jpg") -}}
+
+<link rel="canonical" href="{{ .Permalink }}">
+
+<!-- Open Graph: Facebook, Messenger, WhatsApp, Telegram and LinkedIn all read these -->
+<meta property="og:type" content="{{ cond .IsHome "website" "article" }}">
+<meta property="og:site_name" content="{{ $brand }}">
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:locale" content="en_PH">
+<meta property="og:image" content="{{ $ogimg }}">
+{{/* Facebook renders a card from the dimensions BEFORE it has fetched the
+     image, so stating them stops the first share of a new link showing a
+     blank or cropped box while the crawler catches up. */}}
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ $brand }} - Lanang, Candaba, Pampanga">
+
+<!-- Twitter / X reads its own namespace and ignores the Open Graph image size -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ $title }}">
+<meta name="twitter:description" content="{{ $desc }}">
+<meta name="twitter:image" content="{{ $ogimg }}">
+
+<!-- Icons. The .ico carries 16/32/48 for older browsers and Windows pinning;
+     the PNGs are what every current browser actually picks. -->
+<link rel="icon" href="{{ "images/favicon.ico" | relURL }}" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ "images/favicon-32x32.png" | relURL }}">
+<link rel="icon" type="image/png" sizes="16x16" href="{{ "images/favicon-16x16.png" | relURL }}">
+<link rel="apple-touch-icon" href="{{ "images/apple-touch-icon.png" | relURL }}">
+<meta name="theme-color" content="{{ .Site.Params.theme_color | default "#2d8659" }}">

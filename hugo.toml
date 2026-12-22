@@ -2,6 +2,7 @@ baseURL = 'https://halal.capulongfarms.org/'
 languageCode = 'en-ph'
 title = 'Halal Certified Products | Farm-to-Table Pampanga – Capulong Farms'
 theme = 'capulong'
+enableRobotsTXT = true
 
 [params]
   description = "Capulong Farms Halal Division - Certified halal farm produce, livestock, and agricultural products from Lanang, Candaba, Pampanga. Islamic-compliant farm-to-table goodness."
@@ -22,6 +23,34 @@ theme = 'capulong'
   # and must stay off the site.
   telegram_username = "CapulongFarmsBot"
   portal_source = "portal-halal"
+
+  # ── Social sharing and icons (read by partials/head-meta.html) ──
+  # The share card is built from the farm's own logo plaque, NOT from
+  # halal-photo.jpg: that is a stock seal carrying a FREEPIK watermark, and a
+  # share card is the one image other people copy into their own feeds.
+  brand = "Capulong Farms - Halal Division"
+  og_title = "Capulong Farms Halal Division - Certified Halal, Pampanga"
+  og_image = "images/og-cover.jpg"
+  theme_color = "#1f3119"
+
+# ── The farm as a place (read by partials/schema.html) ──
+# Shared by both portals - it is one farm. The coordinates are the same pair
+# ph-towns.js measures every delivery distance from.
+#   postal  Candaba's post code. Left blank rather than guessed; fill it in
+#           and it appears in the structured data automatically.
+#   hours   e.g. "Mo-Sa 07:00-17:00". Blank means the field is omitted, which
+#           is better than publishing hours the farm does not actually keep.
+[params.business]
+  street = "Barangay Lanang"
+  locality = "Candaba"
+  region = "Pampanga"
+  postal = ""
+  country = "PH"
+  lat = 15.104797
+  lon = 120.817699
+  phone = "+966542761620"
+  hours = ""
+  sameAs = ["https://www.facebook.com/share/1A1hf1n4rs/"]
 
 # Disable default taxonomies
 disableKinds = ["taxonomy", "term"]

@@ -1,0 +1,130 @@
+{{/*
+  Structured data (JSON-LD, schema.org).
+
+  Byte-for-byte identical between the portals: the farm's details come from
+  [params.business] in that portal's hugo.toml, the catalogue from its own
+  data/products.yaml.
+
+  WHY: this is what lets Google show the farm as a place - address, map pin,
+  phone - rather than as an anonymous web page, and what lets a price appear
+  under a search result. It is also read by Facebook and by WhatsApp's link
+  preview, which is where most of this farm's traffic comes from.
+
+  THE JSON IS BUILT AS A DICT AND PASSED THROUGH jsonify, NOT WRITTEN OUT BY
+  HAND. Product names carry commas, apostrophes and the peso sign ("Sweet
+  Corn, Grade A"), and hand-written JSON-LD breaks on the first one of them
+  silently - the markup stays on the page and every consumer ignores it.
+
+  PRICES: data/products.yaml stores a display string, "P120/kg". The number
+  before the slash becomes the offer price and the word after it the unit.
+  A product priced "---" or "___" (price_on_request) is LEFT OUT: there is no
+  price to publish, and an offer with no price is not an offer. A discount is
+  applied, because the discounted figure is what the shopper is actually
+  charged - advertising the undiscounted one would be wrong in the one
+  direction that matters.
+*/}}
+
+{{- $biz := .Site.Params.business -}}
+{{- $brand := .Site.Params.brand | default .Site.Title -}}
+{{- $desc := .Site.Params.description -}}
+{{- $logo := absURL "images/logo-full.png" -}}
+{{- $cover := absURL (.Site.Params.og_image | default "images/og-cover.jpg") -}}
+
+{{/* ── The farm as a place ────────────────────────────────── */}}
+{{- $address := dict "@type" "PostalAddress"
+      "streetAddress" $biz.street
+      "addressLocality" $biz.locality
+      "addressRegion" $biz.region
+      "addressCountry" $biz.country -}}
+{{- with $biz.postal }}{{ $address = merge $address (dict "postalCode" .) }}{{ end -}}
+
+{{- $place := dict
+      "@type" (slice "LocalBusiness" "Store")
+      "@id" (printf "%s#business" .Site.BaseURL)
+      "name" $brand
+      "description" $desc
+      "url" .Site.BaseURL
+      "image" $cover
+      "logo" $logo
+      "address" $address
+      "geo" (dict "@type" "GeoCoordinates" "latitude" $biz.lat "longitude" $biz.lon)
+      "currenciesAccepted" "PHP"
+      "paymentAccepted" "Cash, GCash, Bank transfer" -}}
+{{- with $biz.phone }}{{ $place = merge $place (dict "telephone" .) }}{{ end -}}
+{{- with $biz.hours }}{{ $place = merge $place (dict "openingHours" .) }}{{ end -}}
+{{- with $biz.sameAs }}{{ $place = merge $place (dict "sameAs" .) }}{{ end -}}
+
+{{/* ── What it sells, one catalogue per product tab ────────── */}}
+{{- $catalogs := slice -}}
+{{- range .Site.Data.products.categories -}}
+  {{- if not .external_link -}}
+    {{- $offers := slice -}}
+    {{- range .products -}}
+      {{- if and (not .discontinue) (not .price_on_request) -}}
+        {{- $parts := split .price "/" -}}
+        {{- $amt := replaceRE "[^0-9.]" "" (index $parts 0) -}}
+        {{- if ne $amt "" -}}
+          {{- $net := float $amt -}}
+          {{- if and .discount (gt .discount 0) -}}
+            {{- $net = div (mul $net (sub 100 .discount)) 100.0 -}}
+          {{- end -}}
+          {{- $product := dict
+                "@type" "Product"
+                "name" .name
+                "image" (absURL (strings.TrimPrefix "/" .image))
+                "category" $.Site.Params.brand -}}
+          {{- with .description }}{{ $product = merge $product (dict "description" .) }}{{ end -}}
+          {{- $offer := dict
+                "@type" "Offer"
+                "price" (printf "%.2f" $net)
+                "priceCurrency" "PHP"
+                "availability" (cond .available "https://schema.org/InStock" "https://schema.org/OutOfStock")
+                "itemOffered" $product
+                "seller" (dict "@id" (printf "%s#business" $.Site.BaseURL)) -}}
+          {{- if gt (len $parts) 1 -}}
+            {{- $offer = merge $offer (dict "eligibleQuantity"
+                  (dict "@type" "QuantitativeValue" "unitText" (index $parts 1) "value" 1)) -}}
+          {{- end -}}
+          {{- $offers = $offers | append $offer -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if $offers -}}
+      {{- $catalogs = $catalogs | append (dict
+            "@type" "OfferCatalog" "name" .name "itemListElement" $offers) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{/* $place stays catalogue-free; $shop is the same business WITH its
+     catalogue. Only the shop page gets the catalogue - see below. */}}
+{{- $shop := $place -}}
+{{- if $catalogs -}}
+  {{- $shop = merge $place (dict "hasOfferCatalog"
+        (dict "@type" "OfferCatalog" "name" (printf "%s products" $brand) "itemListElement" $catalogs)) -}}
+{{- end -}}
+
+{{- $site := dict
+      "@type" "WebSite"
+      "@id" (printf "%s#website" .Site.BaseURL)
+      "url" .Site.BaseURL
+      "name" $brand
+      "inLanguage" "en-PH"
+      "publisher" (dict "@id" (printf "%s#business" .Site.BaseURL)) -}}
+
+{{/* The catalogue belongs on the shop page only. The privacy page is an
+     article about data handling, not a storefront, and repeating 100-odd
+     offers there would be both wrong and 25 KB of it. */}}
+{{- $graph := slice $shop $site -}}
+{{- if not .IsHome -}}
+  {{- $graph = slice (dict "@type" "WebPage" "name" .Title "description" (.Description | default $desc)
+        "url" .Permalink "isPartOf" (dict "@id" (printf "%s#website" .Site.BaseURL))
+        "publisher" (dict "@id" (printf "%s#business" .Site.BaseURL))) $site $place -}}
+{{- end -}}
+
+{{/* safeJS is REQUIRED, not decoration. Go's contextual auto-escaping treats
+     anything interpolated inside <script> as a JS string literal and re-encodes
+     it, so without this the page ships a quoted, backslash-escaped blob that
+     every consumer silently ignores. The same trap is documented in
+     single.html for a different reason. Escaping of "<" and "&" is still done
+     by jsonify itself, so a "</script>" in a product name cannot break out. */}}
+<script type="application/ld+json">{{ (dict "@context" "https://schema.org" "@graph" $graph) | jsonify | safeJS }}</script>
