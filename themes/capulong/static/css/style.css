@@ -1311,6 +1311,20 @@ main {
   color: #C0392B;
 }
 
+/* Live sold-out marking, written by markSoldOut() in cart.js. The element
+   carries .watermark too, so it inherits the position, rotation and styling
+   of the catalogue's NOT AVAILABLE mark rather than inventing a second look
+   for the same idea. The photo is dimmed and drained so the card reads as
+   unavailable at a glance, from across the grid. */
+.product-card.out-of-stock .product-image img {
+  opacity: 0.5;
+  filter: saturate(0.35);
+}
+
+.product-card.out-of-stock .available-icon {
+  display: none;
+}
+
 .qty-input:focus {
   background: #f8f9fa;
 }

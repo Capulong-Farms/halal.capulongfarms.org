@@ -385,13 +385,49 @@ function capQtyBox(input, addBtn, name) {
   setNote(addable <= LOW_STOCK_HINT ? 'Only ' + addable + ' left' : '');
 }
 
+// A product that cannot be bought should LOOK like it from across the grid,
+// not merely say so in small print beneath the quantity box - which is where
+// the eye arrives last, after the photo, the name and the price have already
+// done their work. This draws the same watermark the template draws for
+// products.yaml's `available: false`, except driven by live BMS stock.
+//
+// NEVER BOTH AT ONCE: a card the catalogue has already marked NOT AVAILABLE
+// gets no second mark laid over the first.
+//
+// The element is found and removed through the same parent it is added to, for
+// the reason capQtyBox spells out above - look in one place and insert in
+// another and every pass stacks one more, until the card reads SOLD OUT five
+// times over.
+function markSoldOut(card, name) {
+  const frame = card.querySelector('.product-image');
+  if (!frame || card.classList.contains('not-available')) return;
+  // Strictly zero. undefined means untracked - a course, a service - and null
+  // means the farm could not be reached; neither is evidence of a sold-out
+  // product, and marking on either would shut the shop whenever the BMS blinked.
+  const out = !!STOCK && STOCK[name] === 0;
+  card.classList.toggle('out-of-stock', out);
+  let mark = frame.querySelector('.stock-watermark');
+  if (!out) { if (mark) mark.remove(); return; }
+  if (!mark) {
+    mark = document.createElement('div');
+    mark.className = 'watermark stock-watermark';
+    mark.textContent = 'SOLD OUT';
+    frame.appendChild(mark);
+  }
+}
+
 // Re-applied after every cart change as well as after every stock fetch,
 // because what is addable depends on both.
 function applyStockCaps() {
   document.querySelectorAll('.product-card').forEach(card => {
     const name = card.dataset.productName;
+    if (!name) return;
+    // Before the quantity box, and outside its guard: a price-on-request card
+    // has no box to cap but can still be sold out, and saying so saves the
+    // customer an enquiry that can only be answered "none left".
+    markSoldOut(card, name);
     const input = card.querySelector('.qty-input');
-    if (!name || !input) return;             // a price-on-request card has no box
+    if (!input) return;                      // a price-on-request card has no box
     capQtyBox(input, card.querySelector('.add-to-cart-btn'), name);
   });
 
