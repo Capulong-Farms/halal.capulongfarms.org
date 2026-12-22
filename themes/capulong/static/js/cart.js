@@ -771,10 +771,16 @@ function openOrderForm() {
   modal.style.zIndex = '1000';
   modal.scrollTop = 0;
   document.body.style.overflow = 'hidden';
+  openDialog(modal, closeOrderForm);
 }
 
 function closeOrderForm() {
-  document.getElementById('order-form-modal').style.display = 'none';
+  const modal = document.getElementById('order-form-modal');
+  // Before openCartModal(), which pushes the cart onto the dialog stack: close
+  // this one first or the stack ends up holding a hidden form above the cart,
+  // and Escape would be answered by the box nobody can see.
+  closeDialog(modal);
+  modal.style.display = 'none';
   document.body.style.overflow = 'auto';
   openCartModal();
 }
@@ -981,6 +987,9 @@ async function placeOnlineOrder() {
     ORDER_KEY = null;                  // the next order is a different order
     localStorage.removeItem(CART_KEY);
     updateCartCount();
+    // Not closeOrderForm(): that re-opens the cart. But the dialog still has
+    // to be taken off the stack, or Escape would keep addressing a hidden box.
+    closeDialog(document.getElementById('order-form-modal'));
     document.getElementById('order-form-modal').style.display = 'none';
     document.body.style.overflow = 'auto';
     // Reset form for next use
@@ -1054,11 +1063,101 @@ function showOrderConfirmation(orderRef, phone, paymentMethod, paymentRef) {
   });
 }
 
+// ── Dialog behaviour, shared by all four modals ──────────────────────
+// The cart, the order form, the order tracker and the Deal of the Day dialog
+// were mouse-only. None carried a role, so a screen reader announced them as
+// anonymous divs; Escape did nothing; Tab walked straight out of the dialog
+// and down the page behind it, which on this shop means tabbing through a
+// hundred product cards to get back; and when a dialog closed, focus was left
+// nowhere, so the next Tab started again from the top of the document.
+//
+// One implementation for all four. app.js gets it for free - these are plain
+// function declarations and cart.js is deferred ahead of it.
+//
+// Background scrolling is NOT handled here: each open/close already sets
+// document.body.style.overflow itself, and doing it twice would mean the
+// first dialog to close unlocked the page while another was still open.
+
+const OPEN_DIALOGS = [];
+
+const DIALOG_FOCUSABLE = [
+  'a[href]', 'button:not([disabled])', 'input:not([disabled])',
+  'select:not([disabled])', 'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])'
+].join(',');
+
+// offsetParent is null for anything display:none, which matters because these
+// dialogs hide whole blocks - the QR panel, the track result - and tabbing to
+// a hidden field would look like focus had simply vanished.
+function dialogFocusables(el) {
+  return Array.prototype.filter.call(
+    el.querySelectorAll(DIALOG_FOCUSABLE),
+    function (n) { return n.offsetParent !== null; });
+}
+
+function nameDialog(el) {
+  if (el.getAttribute('aria-labelledby')) return;
+  const head = el.querySelector('.cart-modal-header h2, .cart-modal-header h3, .deal-dialog-header h2, .deal-dialog-header h3');
+  if (!head) return;
+  if (!head.id) head.id = 'dlg-' + Math.random().toString(36).slice(2, 8);
+  el.setAttribute('aria-labelledby', head.id);
+}
+
+// onClose is the dialog's OWN close function, not closeDialog: pressing Escape
+// has to do everything the X does - restore scrolling, reset the form, clear
+// a result - and not merely hide the box.
+function openDialog(el, onClose) {
+  if (!el) return;
+  if (OPEN_DIALOGS.some(function (d) { return d.el === el; })) return;
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  nameDialog(el);
+  OPEN_DIALOGS.push({ el: el, onClose: onClose, returnTo: document.activeElement });
+  const first = dialogFocusables(el)[0];
+  if (first) { first.focus(); }
+  else { el.setAttribute('tabindex', '-1'); el.focus(); }
+}
+
+function closeDialog(el) {
+  let i = -1;
+  for (let k = 0; k < OPEN_DIALOGS.length; k++) if (OPEN_DIALOGS[k].el === el) i = k;
+  if (i === -1) return;
+  const rec = OPEN_DIALOGS.splice(i, 1)[0];
+  el.removeAttribute('aria-modal');
+  // Back to the button that opened it - unless that button has since been
+  // re-rendered out of the document, in which case focusing it would throw
+  // focus into a detached node and the page would stop responding to Tab.
+  if (rec.returnTo && document.contains(rec.returnTo) && rec.returnTo.focus) {
+    rec.returnTo.focus();
+  }
+}
+
+document.addEventListener('keydown', function (e) {
+  const top = OPEN_DIALOGS[OPEN_DIALOGS.length - 1];
+  if (!top) return;
+
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    top.onClose();
+    return;
+  }
+  if (e.key !== 'Tab') return;
+
+  const items = dialogFocusables(top.el);
+  if (!items.length) return;
+  const first = items[0], last = items[items.length - 1];
+  // Only the two ends are intercepted; everything between them is the
+  // browser's own tab order, which already does the right thing.
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+
 function openCartModal() {
   const modal = document.getElementById('cart-modal');
   renderCartItems();
   modal.style.display = 'block';
   document.body.style.overflow = 'hidden'; // Prevent background scrolling
+  openDialog(modal, closeCartModal);
   // Opening the cart is the moment the buyer starts adjusting quantities, so
   // the figures they are adjusting against should be current.
   loadStock().then(() => { applyStockCaps(); renderCartItems(); });
@@ -1066,6 +1165,7 @@ function openCartModal() {
 
 function closeCartModal() {
   const modal = document.getElementById('cart-modal');
+  closeDialog(modal);
   modal.style.display = 'none';
   document.body.style.overflow = 'auto'; // Restore scrolling
 }
@@ -1221,11 +1321,12 @@ function openTrackOrder(ref, phone) {
   closeCartModal();
   modal.style.display = 'block';
   document.body.style.overflow = 'hidden';
+  openDialog(modal, closeTrackOrder);
 }
 
 function closeTrackOrder() {
   var modal = document.getElementById('track-modal');
-  if (modal) modal.style.display = 'none';
+  if (modal) { closeDialog(modal); modal.style.display = 'none'; }
   document.body.style.overflow = '';
 }
 

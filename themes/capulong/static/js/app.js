@@ -227,10 +227,15 @@ function hideDealButton() {
 }
 
 // Open Deal Dialog
+// openDialog/closeDialog come from cart.js, which is deferred ahead of this
+// file, so they are defined by the time anything can click the Deal button.
+// They are what give the dialog its role, its Escape key, a focus trap and a
+// way back to the button that opened it.
 function openDealDialog() {
   const dialog = document.getElementById('deal-of-the-day-dialog');
   if (dialog) {
     dialog.style.display = 'block';
+    if (typeof openDialog === 'function') openDialog(dialog, closeDealDialog);
   }
 }
 
@@ -238,6 +243,7 @@ function openDealDialog() {
 function closeDealDialog() {
   const dialog = document.getElementById('deal-of-the-day-dialog');
   if (dialog) {
+    if (typeof closeDialog === 'function') closeDialog(dialog);
     dialog.style.display = 'none';
   }
 }
