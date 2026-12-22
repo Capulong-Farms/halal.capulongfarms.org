@@ -24,6 +24,12 @@ enableRobotsTXT = true
   telegram_username = "CapulongFarmsBot"
   portal_source = "portal-halal"
 
+  # Cloudflare Web Analytics - cookieless, so no consent banner is needed.
+  # EMPTY = COMPLETELY OFF: no script tag is emitted at all. Paste the token
+  # from Cloudflare > Analytics & Logs > Web Analytics to switch it on.
+  # Each portal needs its OWN token, or both sites' traffic lands in one pile.
+  cf_analytics_token = ""
+
   # ── Social sharing and icons (read by partials/head-meta.html) ──
   # The share card is built from the farm's own logo plaque, NOT from
   # halal-photo.jpg: that is a stock seal carrying a FREEPIK watermark, and a

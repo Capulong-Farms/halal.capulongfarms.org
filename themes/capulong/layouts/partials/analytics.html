@@ -1,0 +1,28 @@
+{{/*
+  Cloudflare Web Analytics.
+
+  WHY: the shop currently cannot answer any of - which products do people
+  look at, where do they give up in the checkout, did that Facebook post bring
+  anybody. The BMS records orders, which is the end of the funnel and tells
+  you nothing about the shoppers who never got there.
+
+  WHY CLOUDFLARE'S AND NOT GOOGLE'S: it sets no cookie and keeps no
+  identifier, so it needs no consent banner. A banner would be the worst of
+  both worlds here - it would be the first thing every visitor saw, and the
+  privacy page would have to be rewritten around it. It is also free, and the
+  portals are already on Cloudflare Pages, so it is one toggle in a dashboard
+  the farm already has.
+
+  INERT UNTIL A TOKEN IS SET. With cf_analytics_token empty, nothing is
+  emitted at all - no script tag, no request. Get the token from
+  Cloudflare dashboard -> Analytics & Logs -> Web Analytics -> Add a site,
+  then put it in that portal's hugo.toml. Each portal needs its OWN token, or
+  both sites' traffic lands in one pile and neither figure means anything.
+
+  No token is a secret here: the beacon is public by design and the token only
+  says which site a hit belongs to.
+*/}}
+{{- with .Site.Params.cf_analytics_token -}}
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon='{"token": "{{ . }}"}'></script>
+{{- end -}}
