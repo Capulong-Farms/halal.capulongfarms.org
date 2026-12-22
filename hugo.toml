@@ -52,6 +52,40 @@ enableRobotsTXT = true
   hours = ""
   sameAs = ["https://www.facebook.com/share/1A1hf1n4rs/"]
 
+# ── Let Hugo's image pipeline see the product photos ──────────────────
+# static/images is ALSO mounted into assets/images so resources.Get can read
+# it. Nothing moves: Product Studio keeps publishing JPEGs into
+# static/images, the originals keep their published URLs, and the BMS photo
+# paths keep working. The mount is what lets index.html generate small WebP
+# variants from them at build time.
+#
+# Declaring any mount replaces Hugo's project defaults, so all seven have to
+# be restated below. Drop one and that directory silently stops being read.
+[[module.mounts]]
+  source = 'content'
+  target = 'content'
+[[module.mounts]]
+  source = 'data'
+  target = 'data'
+[[module.mounts]]
+  source = 'layouts'
+  target = 'layouts'
+[[module.mounts]]
+  source = 'i18n'
+  target = 'i18n'
+[[module.mounts]]
+  source = 'archetypes'
+  target = 'archetypes'
+[[module.mounts]]
+  source = 'assets'
+  target = 'assets'
+[[module.mounts]]
+  source = 'static'
+  target = 'static'
+[[module.mounts]]
+  source = 'static/images'
+  target = 'assets/images'
+
 # Disable default taxonomies
 disableKinds = ["taxonomy", "term"]
 

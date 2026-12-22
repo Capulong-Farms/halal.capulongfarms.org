@@ -132,7 +132,7 @@
           <div class="product-image">
             {{ if .available }}
               <a href="javascript:void(0);" onclick="orderProduct('{{ .name }}', '{{ .price }}', {{ .discount }})" style="display:block; position: relative;">
-                <img src="{{ .image | relURL }}" alt="{{ .name }}" loading="lazy" onerror="this.src='/images/placeholder.png'">
+                {{ partial "product-img.html" . }}
                 <div class="available-icon">✔</div>
                 {{ if and .discount (gt .discount 0) }}
                   {{ if eq .discount 100 }}
@@ -152,7 +152,7 @@
                 {{ end }}
               </a>
             {{ else }}
-              <img src="{{ .image | relURL }}" alt="{{ .name }}" loading="lazy" onerror="this.src='/images/placeholder.png'">
+              {{ partial "product-img.html" . }}
               <div class="watermark">NOT AVAILABLE</div>
               <div class="not-available-icon">✖</div>
             {{ end }}

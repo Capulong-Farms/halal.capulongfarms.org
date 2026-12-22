@@ -1,0 +1,58 @@
+{{/*
+  One product photo, at the size the device actually draws it.
+
+  Called with the product as context: {{ partial "product-img.html" . }} from
+  inside a `range` over a category's products. Shared byte-for-byte between
+  the portals and used by BOTH call sites in each index.html (the available
+  card and the NOT AVAILABLE one), so there is one implementation of this
+  rather than four copies drifting apart.
+
+  WHY: every photo on disk is a 1200x1200 JPEG, 100-440 KB, straight from
+  Product Studio. The grid draws them between 88 px and 180 px wide - never
+  larger, at any breakpoint - so the page was shipping roughly forty times the
+  pixels it shows, to shoppers on phone data.
+
+  NOTHING MOVES ON DISK. static/images is also mounted into assets/images in
+  hugo.toml, so resources.Get reads the very files Product Studio publishes.
+  The originals keep their URLs; the variants sit beside them in public/.
+
+  JPEG, NOT WebP, AND THAT IS DELIBERATE. WebP encoding is a Hugo EXTENDED
+  feature - plain Hugo fails the build outright with "this feature is not
+  available in your current Hugo version". The portals deploy on Cloudflare
+  Pages, whose build image is not ours to inspect, and a format that depends
+  on which Hugo runs is a deploy that breaks on somebody else's upgrade. JPEG
+  variants already take roughly 85% off; WebP would add perhaps another
+  quarter, and is a one-word change here once the build host is known to be
+  Hugo Extended.
+
+  A photo narrower than the smallest variant, or one resources.Get cannot
+  read, falls through to the original untouched: a missing size is worth less
+  than a missing product.
+*/}}
+{{- $p := . -}}
+{{- $res := resources.Get (strings.TrimPrefix "/" $p.image) -}}
+{{- $widths := slice 240 400 640 -}}
+{{- if and $res (ge $res.Width (index $widths 0)) -}}
+  {{- $set := slice -}}
+  {{- $largest := $res -}}
+  {{- range $w := $widths -}}
+    {{- if ge $res.Width $w -}}
+      {{- $v := $res.Resize (printf "%dx q80" $w) -}}
+      {{- $set = $set | append (printf "%s %dw" $v.RelPermalink $w) -}}
+      {{- $largest = $v -}}
+    {{- end -}}
+  {{- end -}}
+  {{/* sizes is measured from the real grid, not guessed: auto-fill
+       minmax(180px, 1fr) in a 1200px container gives six ~180px columns on
+       desktop, and each mobile breakpoint lands near a quarter of the
+       viewport. Get this wrong and the browser picks the wrong file - too
+       small looks soft, too large undoes the whole exercise. */}}
+  <img src="{{ $largest.RelPermalink }}"
+       srcset="{{ delimit $set ", " }}"
+       sizes="(min-width: 769px) 190px, (min-width: 481px) 23vw, 28vw"
+       alt="{{ $p.name }}" loading="lazy" decoding="async"
+       onerror="this.src='/images/placeholder.png'">
+{{- else -}}
+  <img src="{{ $p.image | relURL }}" alt="{{ $p.name }}" loading="lazy" decoding="async"
+       onerror="this.src='/images/placeholder.png'">
+{{- end -}}
