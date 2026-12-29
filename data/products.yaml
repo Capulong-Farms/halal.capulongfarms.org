@@ -26,7 +26,7 @@ categories:
         price: "₱___/pc"
         image: "/images/GR-Kicap-Manis.jpg"
         available: false
-        discontinue: false
+        discontinue: true
         discount: 0
         deal_of_the_day: false
         price_on_request: true
