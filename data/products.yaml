@@ -63,7 +63,7 @@ categories:
       - name: "Keropok Lekor"
         price: "₱100/pack"
         image: "/images/PF-Homemade-Lekor.jpg"
-        available: false
+        available: true
         discontinue: false
         discount: 0
         deal_of_the_day: false
