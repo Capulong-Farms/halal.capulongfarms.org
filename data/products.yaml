@@ -72,7 +72,7 @@ categories:
       - name: "Keropok Kering"
         price: "₱100/pack"
         image: "/images/PF-Homemade-Kering.jpg"
-        available: false
+        available: true
         discontinue: false
         discount: 0
         deal_of_the_day: false
